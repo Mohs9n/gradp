@@ -1,0 +1,19 @@
+@model Beam.Services.Infrastructure.Email.Models.AppointmentBookedDoctorTemplateModel
+@{
+    Layout = "Beam.Services.Infrastructure.Email.Templates._Layout.cshtml";
+    ViewBag.Title = "Appointment Booked Confirmation";
+}
+
+<h2>new Appointment Booked</h2>
+<p>Dear Dr. @Model.DoctorName,</p>
+
+<p>@Model.PatientName has Booked and appointment with you.</p>
+<div class="highlight">
+    <p><strong>Appointment Details:</strong></p>
+    <p>Date and Time: @Model.AppointmentTime.ToUniversalTime().AddHours(3).ToString("dddd, MMMM d, yyyy 'at' h:mm tt")</p>
+    <p>Type: @Model.AppointmentType</p>
+</div>
+<p>Please ensure to review the appointment and check If you would like to confirm or cancel the appointment, please do so as soon as possible.</p>
+<p>We look forward to your consultation!</p>
+<p>Best regards,<br>
+The Beam Healthcare Team</p>

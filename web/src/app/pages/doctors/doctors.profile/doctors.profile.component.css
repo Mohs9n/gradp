@@ -1,0 +1,55 @@
+/* Card animations and transitions */
+.card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 30px -5px rgba(0, 0, 0, 0.1);
+}
+
+/* Profile picture styles */
+.avatar .rounded-full {
+    object-fit: cover;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+/* Badge styles */
+.badge-primary {
+    font-weight: 600;
+    padding: 0.5rem 1rem;
+}
+
+/* Stats container responsiveness */
+@media (max-width: 768px) {
+    .stats {
+        width: 100%;
+    }
+}
+
+/* Link hover effects */
+.link-primary:hover {
+    text-decoration: underline;
+}
+
+/* Divider styles for mobile/desktop */
+@media (max-width: 768px) {
+    .divider-horizontal {
+        margin: 1rem 0;
+    }
+}
+
+/* SVG icon styling */
+svg {
+    stroke-width: 2px;
+}
+
+.text-primary svg {
+    stroke: currentColor;
+}
+
+/* Loading spinner styling */
+.loading-spinner {
+    width: 4rem;
+    height: 4rem;
+}

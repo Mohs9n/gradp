@@ -1,0 +1,148 @@
+<div class="p-4">
+    <h2 class="text-2xl font-bold mb-6">Doctors Management</h2>
+
+    <!-- Search and Filter Controls -->
+    <div class="bg-base-100 p-4 rounded-lg shadow-md mb-6">
+        <div class="flex flex-col md:flex-row gap-4">
+            <!-- Search -->
+            <div class="form-control flex-1">
+                <div class="input-group w-full">
+                    <input type="text" placeholder="Search doctors by name, specialization, or hospital..."
+                        class="input input-bordered lg:w-6xl" [ngModel]="searchQuery()"
+                        (keyup.enter)="onSearch($any($event.target).value)" />
+                    <button class="btn btn-square" (click)="onSearch($any($event.target).previousElementSibling.value)">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+            <div class="flex flex-row gap-2">
+                
+                <div class="form-control md:w-56">
+                    <label class="input-group">
+                        <span>Max Fee $</span>
+                        <input type="number" placeholder="Any Fee" class="input input-bordered w-full" [ngModel]="maxFee()"
+                            (change)="onMaxFeeChange($any($event.target).value)" min="0" />
+                    </label>
+                </div>
+    
+                <!-- Approval Status Filter -->
+                <div class="form-control md:w-56">
+                    <label>Approval Status</label>
+                    <select class="select select-bordered w-full"
+                        [ngModel]="showApproved() === undefined ? '' : showApproved()!.toString()"
+                        (change)="showApproved.set($any($event.target).value === '' ? undefined : $any($event.target).value === 'true'); onFilterChange()">
+                        <option value="">All Approval Status</option>
+                        <option value="true">Approved Only</option>
+                        <option value="false">Unapproved Only</option>
+                    </select>
+                </div>
+            </div>
+            <!-- Max Fee Filter -->
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading()" class="flex justify-center my-12">
+        <span class="loading loading-spinner loading-lg"></span>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error()" class="alert alert-error shadow-lg my-8">
+        <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ error() }}</span>
+        </div>
+        <div class="flex-none">
+            <button class="btn btn-sm" (click)="loadDoctors()">Retry</button>
+        </div>
+    </div>
+
+    <!-- No Records State -->
+    <div *ngIf="!loading() && !error() && doctors().length === 0" class="text-center my-16">
+        <div class="text-4xl mb-4">👨‍⚕️</div>
+        <h3 class="text-xl font-semibold">No doctors found</h3>
+        <p class="text-gray-600 mt-2">Try adjusting your search or filter criteria</p>
+    </div>
+
+    <!-- Doctors Data Table -->
+    <div *ngIf="!loading() && !error() && doctors().length > 0" class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+            <!-- Table Head -->
+            <thead>
+                <tr>
+                    <th>Doctor</th>
+                    <th>Specialization</th>
+                    <th class="hidden md:table-cell">Hospital</th>
+                    <th class="hidden md:table-cell">Fee</th>
+                    <th class="hidden lg:table-cell">Experience</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+
+            <!-- Table Body -->
+            <tbody>
+                <tr *ngFor="let doctor of doctors()">
+                    <td>
+                        <div class="flex items-center space-x-3">
+                            <div class="avatar">
+                                <div class="mask mask-squircle w-10 h-10">
+                                    <img [src]="doctor.pictureUrl || 'assets/imgs/avatar-placeholder.png'"
+                                        alt="Doctor" />
+                                </div>
+                            </div>
+                            <div>
+                                <div class="font-bold">{{ doctor.fullname }}</div>
+                                <div class="text-sm opacity-50 md:hidden">{{ doctor.specialization }}</div>
+                                <div class="text-sm opacity-50 md:hidden">${{ doctor.consultationFee }}</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ doctor.specialization }}</td>
+                    <td class="hidden md:table-cell">{{ doctor.hospitalName }}</td>
+                    <td class="hidden md:table-cell">${{ doctor.consultationFee }}</td>
+                    <td class="hidden lg:table-cell">{{ doctor.yearsOfExperience }} years</td>
+                    <td>
+                        <div class="badge" [ngClass]="doctor.isApproved ? 'badge-success' : 'badge-warning'">
+                            {{ doctor.isApproved ? 'Approved' : 'Pending' }}
+                        </div>
+                    </td>
+                    <td>
+                        <button class="btn btn-sm" [ngClass]="doctor.isApproved ? 'btn-error' : 'btn-success'"
+                            [disabled]="isProcessing(doctor.id)" (click)="toggleDoctorApproval(doctor)">
+                            <span *ngIf="isProcessing(doctor.id)" class="loading loading-spinner loading-xs"></span>
+                            <span *ngIf="!isProcessing(doctor.id)">{{ doctor.isApproved ? 'Revoke' : 'Approve' }}</span>
+                        </button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="paginationInfo() && paginationInfo()!.totalPages > 1" class="flex justify-center mt-6">
+        <div class="join">
+            <button class="join-item btn" [disabled]="currentPage() === 1" (click)="onPageChange(currentPage() - 1)">
+                «
+            </button>
+
+            <button *ngFor="let page of [].constructor(paginationInfo()!.totalPages); let i = index"
+                class="join-item btn" [ngClass]="{'btn-active': currentPage() === i + 1}" (click)="onPageChange(i + 1)">
+                {{ i + 1 }}
+            </button>
+
+            <button class="join-item btn" [disabled]="currentPage() === paginationInfo()!.totalPages"
+                (click)="onPageChange(currentPage() + 1)">
+                »
+            </button>
+        </div>
+    </div>
+</div>

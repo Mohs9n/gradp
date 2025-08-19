@@ -1,0 +1,39 @@
+/* Form field enhancements */
+.input-bordered:focus,
+.textarea-bordered:focus {
+    border-color: hsl(var(--p));
+}
+
+/* Button hover effects */
+.btn-outline:hover {
+    background-color: rgba(var(--p), 0.1);
+}
+
+/* Time slot buttons */
+.btn-outline.btn-primary {
+    border-color: hsl(var(--p));
+    color: hsl(var(--pc));
+    background-color: hsl(var(--p));
+}
+
+/* Responsive adjustments */
+@media (max-width: 640px) {
+    h1 {
+        font-size: 1.5rem;
+    }
+
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Loading spinner color */
+.loading-spinner.text-primary {
+    color: hsl(var(--p));
+}
+
+/* Badge style */
+.badge-primary {
+    background-color: hsl(var(--p));
+    color: hsl(var(--pc));
+}

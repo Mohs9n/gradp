@@ -1,0 +1,80 @@
+@let user = user$ | async;
+
+
+<!-- hero -->
+<div
+  class="hero min-h-screen bg-[url('/assets/imgs/brain_bg2.png')] dark:bg-[url('/assets/imgs/brain_bg_dark.png')]"
+  *ngIf="!isAdmin() && !isDoctor()"
+>
+  <!-- <div class="hero-overlay"></div> -->
+  <div class="hero-content text-neutral-content text-center">
+    <div class="max-w-md">
+      <!-- <h1 class="mb-5 text-5xl font-bold">Hello there</h1> -->
+      <span class="mb-5 text-5xl text-white font-extrabold">AI-Powered</span>
+      <span class="mb-5 block text-5xl text-primary font-extrabold">Brain Tumor Detection</span>
+      <p class="mb-5 text-white font-bold">
+        Get instant analysis of MRI scans with our advanced neural network. Connect with specialists for follow-up care.
+      </p>
+      <button class="btn btn-primary" (click)="goToSymptoms()">Get Started</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin Dashboard Section -->
+<div *ngIf="isAdmin()" class="container mx-auto pt-8 pb-16">
+  <app-admin-dashboard></app-admin-dashboard>
+</div>
+
+<!-- Doctor Dashboard Section -->
+<div *ngIf="isDoctor()" class="container mx-auto pt-8 pb-16">
+  <app-doctor-dashboard></app-doctor-dashboard>
+</div>
+
+<!-- Regular User Welcome -->
+<div *ngIf="user && !isAdmin() && !isDoctor()" class="container mx-auto py-8 px-4">
+  <div class="card bg-base-100 shadow-xl">
+    <div class="card-body">
+      <h2 class="card-title">Welcome, {{user.firstname}}!</h2>
+      <p>Thank you for using our brain tumor detection platform. Start by uploading an MRI scan or checking your
+        symptoms.</p>
+      <div class="card-actions justify-end mt-4">
+        <button class="btn btn-primary btn-sm" routerLink="/ml/symptoms">Check Symptoms</button>
+        <button class="btn btn-outline btn-sm" routerLink="/ml/scan">Upload MRI Scan</button>
+      </div>
+    </div>
+  </div>
+  <!-- Upcoming Appointment Section -->
+  <div *ngIf="loadingAppointment()" class="mt-6 flex justify-center">
+    <span class="loading loading-spinner loading-md text-primary"></span>
+  </div>
+  
+  <div *ngIf="upcomingAppointment() && !loadingAppointment()" class="mt-6">
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <div class="flex justify-between items-center">
+          <h3 class="card-title text-lg">Upcoming Appointment</h3>
+          <div class="badge badge-primary">{{ upcomingAppointment()!.status }}</div>
+        </div>
+  
+        <div class="divider my-2"></div>
+  
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <div class="font-semibold text-gray-600">Doctor</div>
+            <div>{{ upcomingAppointment()!.doctor.name }}</div>
+          </div>
+          <div>
+            <div class="font-semibold text-gray-600">Date & Time</div>
+            <div>{{ upcomingAppointment()!.appointmentDateTime | date:'medium' }}</div>
+          </div>
+        </div>
+  
+        <div class="card-actions justify-end mt-4">
+          <a [routerLink]="['/appointments', upcomingAppointment()!.id]" class="btn btn-primary btn-sm">
+            View Details
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

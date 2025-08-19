@@ -1,0 +1,93 @@
+<div class="container mx-auto px-4 py-8">
+    <h1 class="text-2xl font-bold mb-6">MRI Scan History</h1>
+
+    <!-- Loading state -->
+    <div *ngIf="loading()" class="flex justify-center my-12">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error()" class="alert alert-error shadow-lg max-w-2xl mx-auto my-8">
+        <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ error() }}</span>
+        </div>
+        <div class="flex-none">
+            <button class="btn btn-sm" routerLink="/ml/scan">New Scan</button>
+        </div>
+    </div>
+
+    <!-- No records state -->
+    <div *ngIf="!loading() && !error() && scanHistory().length === 0" class="text-center my-16">
+        <div class="text-4xl mb-4">📋</div>
+        <h3 class="text-xl font-semibold">No scan history found</h3>
+        <p class="text-gray-600 mt-2 mb-6">You haven't performed any MRI scans yet</p>
+        <a routerLink="/ml/scan" class="btn btn-primary">Perform a New Scan</a>
+    </div>
+
+    <!-- Scan history list -->
+    <div *ngIf="!loading() && !error() && scanHistory().length > 0"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div *ngFor="let scan of scanHistory()"
+            class="card bg-base-100 shadow-xl hover:shadow-2xl transition-shadow duration-300">
+            <figure class="px-4 pt-4">
+                <img [src]="scan.scanPictureUrl" alt="MRI Scan" class="rounded-xl object-cover h-48 w-full" />
+            </figure>
+            <div class="card-body">
+                <div class="flex justify-between items-center mb-2">
+                    <h2 class="card-title">MRI Scan</h2>
+                    <div class="badge" [ngClass]="{
+            'badge-success': scan.modelResult.presence_prediction.prediction.toLowerCase() === 'no tumor',
+            'badge-warning': scan.modelResult.presence_prediction.prediction.toLowerCase() === 'tumor'
+          }">
+                        {{ scan.modelResult.presence_prediction.prediction }}
+                    </div>
+                </div>
+
+                <div class="text-sm mb-4">
+                    <p class="text-gray-500">{{ scan.scanTime | date:'medium' }}</p>
+                </div>
+
+                <div class="divider my-1"></div>
+
+                <div class="space-y-2 text-sm">
+                    <!-- Presence Prediction -->
+                    <div class="flex justify-between items-center">
+                        <span class="font-medium">Presence:</span>
+                        <div class="flex items-center gap-2">
+                            <span>{{ scan.modelResult.presence_prediction.prediction }}</span>
+                            <div class="radial-progress text-xs"
+                                [style.--value]="scan.modelResult.presence_prediction.confidence * 100"
+                                >
+                                {{ (scan.modelResult.presence_prediction.confidence * 100).toFixed(0) }}%
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Class Prediction if tumor is present -->
+                    <div *ngIf="scan.modelResult.class_prediction && scan.modelResult.presence_prediction.prediction.toLowerCase() === 'tumor'"
+                        class="flex justify-between items-center">
+                        <span class="font-medium">Classification:</span>
+                        <div class="flex items-center gap-2">
+                            <span>{{ scan.modelResult.class_prediction.prediction }}</span>
+                            <div class="radial-progress text-xs"
+                                [style.--value]="scan.modelResult.class_prediction.confidence * 100"
+                                >
+                                {{ (scan.modelResult.class_prediction.confidence * 100).toFixed(0) }}%
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-actions justify-end mt-4">
+                    <a class="btn btn-primary btn-sm" routerLink="/ml/scan">New Scan</a>
+                    <a class="btn btn-outline btn-sm" [routerLink]="['/doctors/search']">Find Doctor</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,60 @@
+name: GPApiServicePublish 🚀
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+       - main
+    paths:
+      - 'backend/**'
+
+env:
+  FTP_SERVER: ${{ secrets.FTP_SERVER }}
+  FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+  FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+
+    steps:
+    - uses: actions/checkout@v3
+
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: '9.0.x'
+
+    - name: Restore
+      run: dotnet restore ${{ github.workspace }}/backend/src/beam/Beam.csproj
+
+    - name: Build
+      run: dotnet build ${{ github.workspace }}/backend/src/beam/Beam.csproj --configuration Release --no-restore
+
+    - name: Publish
+      run: dotnet publish ${{ github.workspace }}/backend/src/beam/Beam.csproj --configuration Release --no-build --no-restore --output ${{ github.workspace }}/backend/src/beam/outputs/
+
+    # - name: test
+    #   run: pwd; ls ./backend/outputs/
+
+    - name: Upload app_offline.htm
+      run: |
+        echo "<html><body><h1>Site is under maintenance</h1></body></html>" > app_offline.htm
+        curl -T app_offline.htm --user "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" ftp://${{ secrets.FTP_SERVER }}/wwwroot/app_offline.htm
+        rm app_offline.htm
+
+
+    - name: Deployment
+      uses: SamKirkland/FTP-Deploy-Action@v4.3.5
+      with:
+        server: ${{ secrets.FTP_SERVER }}
+        username: ${{ secrets.FTP_USERNAME }}
+        password: ${{ secrets.FTP_PASSWORD }}
+        local-dir: ${{ github.workspace }}/backend/src/beam/outputs/
+        server-dir: wwwroot/
+
+
+    - name: Delete app_offline.htm to make app go back online
+      run: |
+        curl -u "${{ secrets.FTP_USERNAME }}:${{ secrets.FTP_PASSWORD }}" -Q "-DELE wwwroot/app_offline.htm" ftp://${{ secrets.FTP_SERVER }}
+

@@ -1,0 +1,20 @@
+<div>
+    <form [formGroup]="form" (ngSubmit)="submit($event)"
+        class="bg-base-100 p-8 rounded-md shadow-md border border-base-200 w-full max-w-xl ">
+        <div class="flex flex-col gap-4">
+            <div class="flex flex-col items-center">
+                <p>Enter the otp sent to your email</p>
+            </div>
+            <ng-otp-input [formControl]="form.controls.otp" [config]="{ length: 5, allowNumbersOnly: true }"></ng-otp-input>
+    
+            <div class="flex flex-col items-center">
+                <app-loading-button [loading]="isLoading()" class="btn btn-primary" [ngClass]="{'btn-disabled': !form.valid}">
+                    <span>Submit</span>
+                </app-loading-button>
+            </div>
+            <div class="flex flex-col items-end">
+                <p class="text-sm text-gray-500">Didn't receive the OTP? <a (click)="resendOtp()" class="link">Resend</a></p>
+            </div>
+        </div>
+    </form>
+</div>

@@ -1,0 +1,35 @@
+.table {
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+    border-radius: 0.5rem;
+}
+
+.table thead tr {
+    background-color: rgba(var(--p), 0.1);
+}
+
+.table tbody tr:hover {
+    background-color: rgba(var(--p), 0.05);
+}
+
+/* Improve avatar display */
+.avatar .mask {
+    border: 1px solid rgba(var(--n), 0.1);
+}
+
+/* Improve badge visibility */
+.badge {
+    font-weight: 600;
+}
+
+/* Custom animation for status changes */
+.badge,
+.btn {
+    transition: all 0.3s ease;
+}
+
+/* Responsive adjustments for mobile screens */
+@media (max-width: 768px) {
+    .table {
+        font-size: 0.9rem;
+    }
+}

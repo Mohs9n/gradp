@@ -1,0 +1,104 @@
+<form [formGroup]="form" (ngSubmit)="submit($event)"
+    class="p-8   max-w-xl w-xl mx-auto">
+    
+    <div class="flex flex-col gap-5">
+        <!-- Date of Birth Field -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Date of Birth</span>
+                <span class="label-text-alt text-error" *ngIf="form.get('dateOfBirth')?.invalid && form.get('dateOfBirth')?.touched">Required</span>
+            </label>
+            <div class="relative">
+                <input 
+                    formControlName="dateOfBirth" 
+                    type="date" 
+                    class="input input-bordered w-full pr-10" 
+                    [ngClass]="{'input-error': form.get('dateOfBirth')?.invalid && form.get('dateOfBirth')?.touched}"
+                    max="{{ currentDate }}"
+                />
+            </div>
+        </div>
+        
+        <!-- Gender Field -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Gender</span>
+            </label>
+            <select formControlName="gender" class="select select-bordered w-full">
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+            </select>
+        </div>
+        
+        <!-- Allergies Description -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Allergies</span>
+                <span class="label-text-alt opacity-70">Optional</span>
+            </label>
+            <textarea formControlName="allergiesDescription" class="textarea textarea-bordered h-24 w-full"
+                placeholder="List any allergies you may have..."></textarea>
+        </div>
+        
+        <!-- Chronic Diseases Description -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Chronic Diseases</span>
+                <span class="label-text-alt opacity-70">Optional</span>
+            </label>
+            <textarea formControlName="chronicDiseasesDescription" class="textarea textarea-bordered h-24 w-full"
+                placeholder="List any chronic diseases you may have..."></textarea>
+        </div>
+        
+        <!-- Emergency Contact Section -->
+        <div class="divider mt-2 mb-2">Emergency Contact</div>
+        
+        <!-- Emergency Contact Name -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Emergency Contact Name</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('emergencyContactName')?.invalid && form.get('emergencyContactName')?.touched">Required</span>
+            </label>
+            <div class="relative">
+                <input formControlName="emergencyContactName" type="text" class="input input-bordered w-full pl-10"
+                    placeholder="Full name"
+                    [ngClass]="{'input-error': form.get('emergencyContactName')?.invalid && form.get('emergencyContactName')?.touched}" />
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Emergency Contact Phone -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Emergency Contact Phone</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('emergencyContactPhone')?.invalid && form.get('emergencyContactPhone')?.touched">Required</span>
+            </label>
+            <div class="relative">
+                <input formControlName="emergencyContactPhone" type="text" class="input input-bordered w-full pl-10"
+                    placeholder="Phone number"
+                    [ngClass]="{'input-error': form.get('emergencyContactPhone')?.invalid && form.get('emergencyContactPhone')?.touched}" />
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" viewBox="0 0 20 20"
+                        fill="currentColor">
+                        <path
+                            d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                    </svg>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Submit Button -->
+        <div class="flex justify-center mt-6">
+            <app-loading-button [loading]="isLoading()" [styles]="'btn btn-primary btn-lg'" [disabled]="!form.valid">
+                <span>Complete Profile</span>
+            </app-loading-button>
+        </div>
+    </div>
+</form>

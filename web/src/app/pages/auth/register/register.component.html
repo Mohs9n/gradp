@@ -1,0 +1,117 @@
+<div class="flex justify-center items-center min-h-screen w-full bg-gradient-to-br from-base-200 to-base-300 py-10">
+    <div class="max-w-lg w-full p-6">
+        <!-- Logo/Branding -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-primary">Create Your Account</h1>
+            <p class="text-sm mt-2 text-base-content opacity-70">Join our brain tumor detection platform</p>
+        </div>
+    @if (!otpEmail()) {
+    <form [formGroup]="form" (ngSubmit)="submit($event)"
+      class="bg-base-100 p-8 rounded-lg shadow-xl border border-base-200 w-full">
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div>
+          <label class="label font-medium text-sm">First Name</label>
+          <input formControlName="firstName" type="text" class="input input-bordered w-full"
+            placeholder="First Name" required />
+        </div>
+        <div>
+          <label class="label font-medium text-sm">Last Name</label>
+          <input formControlName="lastName" type="text" class="input input-bordered w-full"
+            placeholder="Last Name" required />
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="label font-medium text-sm">Email Address</label>
+        <label class="input input-bordered validator w-full flex items-center gap-2">
+          <svg class="h-5 w-5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor">
+              <rect width="20" height="16" x="2" y="4" rx="2"></rect>
+              <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+            </g>
+          </svg>
+          <input formControlName="email" type="email" class="grow" placeholder="Email Address" required />
+        </label>
+        <div *ngIf="form.get('email')?.invalid && form.get('email')?.touched"
+            class="mt-1 text-sm text-error">
+          Please enter a valid email address
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="label font-medium text-sm">Password</label>
+        <label class="input input-bordered validator w-full flex items-center gap-2">
+          <svg class="h-5 w-5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor">
+              <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path>
+              <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            </g>
+          </svg>
+          <input formControlName="password" type="password" class="grow" placeholder="Password" required />
+        </label>
+        <div *ngIf="form.get('password')?.invalid && form.get('password')?.touched"
+            class="mt-1 text-sm text-error">
+          Password must be at least 8 characters with at least one number, one lowercase and one uppercase letter
+        </div>
+      </div>
+
+      <div class="mb-4">
+        <label class="label font-medium text-sm">Password</label>
+        <label class="input input-bordered validator w-full flex items-center gap-2">
+          <svg class="h-5 w-5 opacity-70" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+            <g stroke-linejoin="round" stroke-linecap="round" stroke-width="2" fill="none" stroke="currentColor">
+              <path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z"></path>
+              <circle cx="16.5" cy="7.5" r=".5" fill="currentColor"></circle>
+            </g>
+          </svg>
+          <input formControlName="confirmPassword" type="password" class="grow" placeholder="Confirm Password" required />
+        </label>
+        <div *ngIf="form.get('confirmPassword')?.invalid && form.get('confirmPassword')?.touched"
+            class="mt-1 text-sm text-error">
+          Password must be at least 8 characters with at least one number, one lowercase and one uppercase letter
+        </div>
+      </div>
+
+
+      <div class="mb-6">
+        <label class="label font-medium text-sm">Role</label>
+        <select formControlName="role" class="select select-bordered w-full">
+          <option value="Patient">Patient</option>
+          <option value="Doctor">Doctor</option>
+        </select>
+        <div class="mt-1 text-sm text-base-content opacity-70">
+            Select "Doctor" if you're a medical professional
+        </div>
+        </div>
+
+        <div class="form-control mb-6">
+            <label class="label cursor-pointer justify-start gap-3">
+                <input type="checkbox" formControlName="termsAccepted" class="checkbox checkbox-primary" required />
+                <span class="label-text">I agree to the <a href="#" class="text-primary hover:underline">Terms of Service</a>
+                    and <a href="#" class="text-primary hover:underline">Privacy Policy</a></span>
+            </label>
+            <div *ngIf="form.get('termsAccepted')?.invalid && form.get('termsAccepted')?.touched"
+                class="mt-1 text-sm text-error">
+                You must accept the terms and conditions
+            </div>
+        </div>
+
+        <div class="w-full">
+            <app-loading-button [loading]="isLoading()" [styles]="'btn btn-primary w-full'" [disabled]="!form.valid">
+                <span>Create Account</span>
+            </app-loading-button>
+        </div>
+    <!-- Login link -->
+    <div class="divider my-6">OR</div>
+
+    <div class="text-center">
+        <p class="mb-4 text-base-content opacity-70">Already have an account?</p>
+        <a routerLink="/login" class="btn btn-outline w-full">Sign In</a>
+    </div>
+    </form>
+    } @else {
+    <app-confirmemail [email]="otpEmail()!" />
+    }
+    </div>
+</div>

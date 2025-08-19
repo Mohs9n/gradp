@@ -1,0 +1,16 @@
+namespace Beam.Abstractions.Entities;
+
+public abstract class Entity<TKey> : ValueObject
+    where TKey : IEquatable<TKey>
+{
+    protected Entity(TKey id) => Id = id;
+
+    protected Entity()
+    {
+        Id = default!;
+    }
+
+    public TKey Id { get; init; }
+
+    public override int GetHashCode() => Id.GetHashCode() * 41;
+}

@@ -1,0 +1,10 @@
+<button
+[type]="dontSubmit() ? 'button' : 'submit'"
+class="loading-btn {{styles()}}"
+[disabled]="loading() || disabled()"
+>
+@if (loading()) {
+    <span class="spinner"></span>
+}
+<ng-content></ng-content>
+</button>

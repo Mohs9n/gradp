@@ -1,0 +1,120 @@
+<div class="container mx-auto px-4 py-8">
+    <div class="mb-4">
+        <a [routerLink]="getHistoryLink()" class="btn btn-sm btn-ghost">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back to History
+        </a>
+    </div>
+
+    <h1 class="text-2xl font-bold mb-6">Symptoms Assessment Details</h1>
+
+    <!-- Loading state -->
+    <div *ngIf="loading()" class="flex justify-center my-12">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error()" class="alert alert-error shadow-lg max-w-2xl mx-auto my-8">
+        <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ error() }}</span>
+        </div>
+        <div class="flex-none">
+            <button class="btn btn-sm" [routerLink]="getHistoryLink()">Back to History</button>
+        </div>
+    </div>
+
+    <!-- Details content -->
+    <div *ngIf="!loading() && !error() && symptomsDetails()" class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Summary card -->
+        <div class="lg:col-span-1">
+            <div class="card bg-base-100 shadow-xl mb-6">
+                <div class="card-body">
+                    <h2 class="card-title">Assessment Summary</h2>
+                    <div class="divider my-1"></div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-gray-500 text-sm">Date</p>
+                            <p>{{ symptomsDetails()?.createdAt | date:'medium' }}</p>
+                        </div>
+
+                        <div>
+                            <p class="text-gray-500 text-sm">Risk Assessment</p>
+                            <div class="flex items-center gap-2">
+                                <span [ngClass]="getRiskClass(symptomsDetails()?.modelResult?.risk || '')">
+                                    <strong>{{ symptomsDetails()?.modelResult?.risk }} Risk</strong>
+                                </span>
+                            </div>
+                        </div>
+
+                        <div>
+                            <p class="text-gray-500 text-sm">Probability</p>
+                            <div class="flex items-center mt-2">
+                                <div class="radial-progress text-primary"
+                                    [style.--value]="(symptomsDetails()?.modelResult?.probability || 0) * 100">
+                                    {{ ((symptomsDetails()?.modelResult?.probability || 0) * 100).toFixed(0) }}%
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card-actions justify-end mt-4">
+                        <a class="btn btn-primary btn-sm" routerLink="/ml/symptoms">New Assessment</a>
+                        <a class="btn btn-outline btn-sm" routerLink="/doctors/search">Find Doctor</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Symptoms details -->
+        <div class="lg:col-span-2">
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h2 class="card-title">Reported Symptoms</h2>
+                    <div class="divider my-1"></div>
+
+                    <div *ngIf="symptomsDetails()?.userRequest && symptomsDetails()?.userRequest?.symptoms?.length === 0"
+                        class="text-center py-6">
+                        <p class="text-gray-500">No symptoms were reported in this assessment</p>
+                    </div>
+
+                    <div *ngIf="symptomsDetails()?.userRequest && symptomsDetails()?.userRequest?.symptoms?.length"
+                        class="space-y-4">
+                        <div *ngFor="let symptom of symptomsDetails()?.userRequest?.symptoms"
+                            class="symptom-card card bg-base-100 shadow border rounded-lg p-4" [ngClass]="{
+                                'severity-none': symptom.answers.severity === 'None',
+                                'severity-mild': symptom.answers.severity === 'Mild',
+                                'severity-moderate': symptom.answers.severity === 'Moderate',
+                                'severity-severe': symptom.answers.severity === 'Severe'
+                            }">
+                            <h3 class="font-bold text-lg">{{ symptom.name }}</h3>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-2">
+                                <div>
+                                    <p class="text-sm text-gray-500">Severity</p>
+                                    <p class="font-medium">{{ symptom.answers.severity }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Duration</p>
+                                    <p class="font-medium">{{ symptom.answers.duration }}</p>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-500">Progression</p>
+                                    <p class="font-medium">{{ symptom.answers.progression }}</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

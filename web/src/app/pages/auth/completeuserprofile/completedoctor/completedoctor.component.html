@@ -1,0 +1,213 @@
+<form [formGroup]="form" (ngSubmit)="submit($event)"
+    class=" p-8 max-w-2xl mx-auto">
+    <div class="flex flex-col gap-4">
+        <!-- Profile Image Upload -->
+        <fieldset class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Profile Picture</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('pictureUrl')?.invalid && form.get('pictureUrl')?.touched">Required</span>
+            </label>
+            <div class="flex flex-col items-center gap-4">
+                <!-- Image Preview -->
+                <div *ngIf="previewImageUrl()" class="avatar">
+                    <div class="w-32 h-32 rounded-full ring ring-primary ring-offset-base-100 ring-offset-2">
+                        <img [src]="previewImageUrl()" alt="Profile preview" />
+                    </div>
+                </div>
+                
+                <!-- Placeholder when no image selected -->
+                <div *ngIf="!previewImageUrl()" class="avatar placeholder">
+                    <div class="bg-neutral-focus text-neutral-content rounded-full w-32 h-32">
+                        <span class="text-3xl">?</span>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col gap-2 w-full">
+                    <!-- Hidden form control for the image URL -->
+                    <input type="hidden" formControlName="pictureUrl">
+                    
+                    <!-- File selection -->
+                    <div class="flex items-center gap-2">
+                        <input type="file" class="file-input file-input-bordered w-full" accept="image/*" (change)="onImageSelected($event)"
+                            [disabled]="uploadingImage()" />
+                    </div>
+                    <!-- Upload button -->
+                    <app-loading-button [loading]="uploadingImage()" [dontSubmit]="true" [styles]="'btn btn-primary w-full'" [disabled]="!selectedImage() || uploadingImage()" (click)="uploadImage()">
+                        <span>Upload Picture</span>
+                    </app-loading-button>
+
+                    
+                    <!-- Success indicator -->
+                    <div *ngIf="form.get('pictureUrl')?.value" class="text-success text-center text-sm">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="inline h-4 w-4 mr-1" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd"
+                                d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                clip-rule="evenodd" />
+                        </svg>
+                        Image uploaded successfully
+                    </div>
+                </div>
+            </div>
+        </fieldset>
+        <!-- General Information -->
+        <div class="divider mt-2 mb-0">Professional Information</div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- National ID -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">National ID</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('nationalId')?.invalid && form.get('nationalId')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <input formControlName="nationalId" type="text" class="input input-bordered w-full"
+                        placeholder="Enter your national ID"
+                        [ngClass]="{'input-error': form.get('nationalId')?.invalid && form.get('nationalId')?.touched}" />
+                </div>
+            </div>
+        
+            <!-- Hospital Name -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">Hospital Name</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('hospitalName')?.invalid && form.get('hospitalName')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <input formControlName="hospitalName" type="text" class="input input-bordered w-full"
+                        placeholder="Enter your hospital name"
+                        [ngClass]="{'input-error': form.get('hospitalName')?.invalid && form.get('hospitalName')?.touched}" />
+                </div>
+            </div>
+        
+            <!-- Specialization -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">Specialization</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('specialization')?.invalid && form.get('specialization')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <input formControlName="specialization" type="text" class="input input-bordered w-full"
+                        placeholder="E.g., Neurology, Oncology"
+                        [ngClass]="{'input-error': form.get('specialization')?.invalid && form.get('specialization')?.touched}" />
+                </div>
+            </div>
+        
+            <!-- Years of Experience -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">Years of Experience</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('yearsOfExperience')?.invalid && form.get('yearsOfExperience')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <input formControlName="yearsOfExperience" type="number" min="0" class="input input-bordered w-full"
+                        placeholder="Years of professional experience"
+                        [ngClass]="{'input-error': form.get('yearsOfExperience')?.invalid && form.get('yearsOfExperience')?.touched}" />
+                </div>
+            </div>
+        </div>
+        
+        <!-- Work Schedule -->
+        <div class="divider mt-2 mb-0">Schedule & Location</div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Work Start -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">Work Start Time</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('workStart')?.invalid && form.get('workStart')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <!-- Local time is converted to UTC on form submission -->
+                    <input formControlName="workStart" type="time" class="input input-bordered w-full"
+                        [ngClass]="{'input-error': form.get('workStart')?.invalid && form.get('workStart')?.touched}" />
+                </div>
+            </div>
+        
+            <!-- Work End -->
+            <div class="form-control">
+                <label class="label">
+                    <span class="label-text font-medium">Work End Time</span>
+                    <span class="label-text-alt text-error"
+                        *ngIf="form.get('workEnd')?.invalid && form.get('workEnd')?.touched">Required</span>
+                </label>
+                <div class="relative">
+                    <!-- Local time is converted to UTC on form submission -->
+                    <input formControlName="workEnd" type="time" class="input input-bordered w-full"
+                        [ngClass]="{'input-error': form.get('workEnd')?.invalid && form.get('workEnd')?.touched}" />
+                </div>
+            </div>
+        </div>
+        
+        <!-- Location Description -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Location Description</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('locationDescription')?.invalid && form.get('locationDescription')?.touched">Required</span>
+            </label>
+            <textarea formControlName="locationDescription" class="textarea textarea-bordered h-24 w-full"
+                placeholder="Detailed location information for patients"
+                [ngClass]="{'textarea-error': form.get('locationDescription')?.invalid && form.get('locationDescription')?.touched}"></textarea>
+        </div>
+        
+        <!-- Payment -->
+        <div class="divider mt-2 mb-0">Payment</div>
+        
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Consultation Fee</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('consultationFee')?.invalid && form.get('consultationFee')?.touched">Required</span>
+            </label>
+            <div class="relative">
+                <input formControlName="consultationFee" type="number" min="0" step="0.01"
+                    class="input input-bordered w-full pl-8" placeholder="Standard consultation fee"
+                    [ngClass]="{'input-error': form.get('consultationFee')?.invalid && form.get('consultationFee')?.touched}" />
+                <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none text-gray-400">
+                    $
+                </div>
+            </div>
+        </div>
+        
+        <!-- Professional Background -->
+        <div class="divider mt-2 mb-0">Professional Background</div>
+        
+        <!-- Qualifications -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Qualifications</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('qualifications')?.invalid && form.get('qualifications')?.touched">Required</span>
+            </label>
+            <textarea formControlName="qualifications" class="textarea textarea-bordered h-24 w-full"
+                placeholder="List your educational qualifications, certifications, and relevant training"
+                [ngClass]="{'textarea-error': form.get('qualifications')?.invalid && form.get('qualifications')?.touched}"></textarea>
+        </div>
+        <!-- Biography -->
+        <div class="form-control">
+            <label class="label">
+                <span class="label-text font-medium">Professional Biography</span>
+                <span class="label-text-alt text-error"
+                    *ngIf="form.get('biography')?.invalid && form.get('biography')?.touched">Required</span>
+            </label>
+            <textarea formControlName="biography" class="textarea textarea-bordered h-24 w-full"
+                placeholder="Write a detailed professional biography that describes your experience and approach to patient care"
+                [ngClass]="{'textarea-error': form.get('biography')?.invalid && form.get('biography')?.touched}"></textarea>
+            <label class="label">
+                <span class="label-text-alt">This information will be displayed on your public profile</span>
+            </label>
+        </div>
+        <!-- Submit Button -->
+        <div class="flex justify-center mt-8">
+            <app-loading-button [loading]="isLoading()" [styles]="'btn btn-primary btn-lg'" [disabled]="!form.valid">
+                <span>Complete Doctor Profile</span>
+            </app-loading-button>
+        </div>
+    </div>
+</form>

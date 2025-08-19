@@ -1,0 +1,258 @@
+<div class="container mx-auto p-4">
+    <div class="mb-4 flex items-center">
+        <button class="btn btn-ghost btn-sm mr-2" (click)="goBack()">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24"
+                stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+            </svg>
+            Back
+        </button>
+        <h1 class="text-2xl font-bold">Appointment Details</h1>
+    </div>
+
+    <!-- Loading state -->
+    <div *ngIf="loading()" class="flex justify-center my-8">
+        <span class="loading loading-spinner loading-lg text-primary"></span>
+    </div>
+
+    <!-- Error state -->
+    <div *ngIf="error()" class="alert alert-error shadow-lg my-8">
+        <div>
+            <svg xmlns="http://www.w3.org/2000/svg" class="stroke-current flex-shrink-0 h-6 w-6" fill="none"
+                viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span>{{ error() }}</span>
+        </div>
+        <div class="flex-none">
+            <button class="btn btn-sm" (click)="goBack()">Return</button>
+        </div>
+    </div>
+
+    <!-- Appointment details -->
+    <div *ngIf="appointment() && !loading() && !error()" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <!-- Main appointment info card -->
+        <div class="col-span-1 md:col-span-2">
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <div class="flex justify-between items-center">
+                        <h2 class="card-title">Appointment #{{ appointment()!.id }}</h2>
+                        <div class="badge badge-lg {{ getStatusBadgeClass(appointment()!.status) }}">
+                            {{ appointment()!.status }}
+                        </div>
+                    </div>
+
+                    <div class="divider my-2"></div>
+
+                    <!-- Appointment Time Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <div class="font-semibold text-gray-600">Date & Time:</div>
+                            <div class="text-lg">{{ appointment()!.appointmentDateTime | date:'medium' }}</div>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-600">Duration:</div>
+                            <div class="text-lg">{{ appointment()!.duration }}</div>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-600">Type:</div>
+                            <div class="text-lg flex items-center">
+                                <span class="badge mr-2"
+                                    [ngClass]="isAppointmentType(AppointmentType.Virtual) ? 'badge-info' : 'badge-neutral'">
+                                    {{ isAppointmentType(AppointmentType.Virtual) ? 'Virtual' : 'In-Person' }}
+                                </span>
+                                <span class="text-sm" *ngIf="isAppointmentType(AppointmentType.Virtual)">
+                                    Video consultation
+                                </span>
+                                <span class="text-sm" *ngIf="isAppointmentType(AppointmentType.InPerson)">
+                                    Visit at doctor's location
+                                </span>
+                            </div>
+                        </div>
+                        </div>
+                        
+                        <!-- Virtual Appointment Section - Show only for virtual appointments -->
+                        <div *ngIf="isAppointmentType(AppointmentType.Virtual)" class="mt-4">
+                            <div class="alert alert-info">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="stroke-current shrink-0 w-6 h-6">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                                </svg>
+                                <div>
+                                    <p class="font-medium">This is a virtual appointment</p>
+                                    <p class="text-sm">
+                                        {{ isDoctor() ? 'You can start the video session when ready' : 'The doctor will start the video session at the scheduled time' }}
+                                    </p>
+                                </div>
+                            </div>
+                        
+                            <!-- Virtual Session Controls -->
+                            <div class="mt-4">
+                                <button *ngIf="canStartVirtual() && !showJitsiFrame()" class="btn btn-primary w-full mb-2"
+                                    (click)="toggleVirtualSession()">
+                                    Start Video Session
+                                </button>
+                                <button *ngIf="!isDoctor() && canJoinVirtual() && !showJitsiFrame()" class="btn btn-primary w-full mb-2"
+                                    (click)="toggleVirtualSession()">
+                                    Join Video Session
+                                </button>
+                                <button *ngIf="showJitsiFrame()" class="btn btn-error w-full mb-2" (click)="toggleVirtualSession()">
+                                    End Video Session
+                                </button>
+                            </div>
+                        
+                            <!-- Jitsi Video Container -->
+                            <div *ngIf="showJitsiFrame()" class="mt-4 rounded-lg overflow-hidden">
+                                <div class="w-full h-[500px]">
+                                    <div #jitsiContainer id="jitsi-container" class="w-full h-full border-0"></div>
+                                </div>
+                            </div>
+                    </div>
+
+                    <div class="divider my-2"></div>
+
+                    <!-- Patient & Doctor Info -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <div class="font-semibold text-gray-600">Patient:</div>
+                            <div class="text-lg">{{ appointment()!.patient.name }}</div>
+                        </div>
+                        <div>
+                            <div class="font-semibold text-gray-600">Doctor:</div>
+                            <div class="text-lg">{{ appointment()!.doctor.name }}</div>
+                        </div>
+                    </div>
+
+                    <div *ngIf="appointment()!.reasonForVisit" class="mt-4">
+                        <div class="font-semibold text-gray-600">Reason for Visit:</div>
+                        <div class="bg-base-200 p-4 rounded-lg mt-2">{{ appointment()!.reasonForVisit }}</div>
+                    </div>
+
+                    <div *ngIf="appointment()!.patientNotes" class="mt-4">
+                        <div class="font-semibold text-gray-600">Patient Notes:</div>
+                        <div class="bg-base-200 p-4 rounded-lg mt-2">{{ appointment()!.patientNotes }}</div>
+                    </div>
+
+                    <div *ngIf="appointment()" class="mt-4">
+                        <div class="font-semibold text-gray-600">Patient Scan History:</div>
+                        <div class="bg-base-200 p-4 rounded-lg mt-2">
+                            <a class="btn btn-outline me-4" [routerLink]="['/ml/scan/history', {userId: appointment()?.patient?.id}]">MRI History</a>
+                            <a class="btn btn-outline" [routerLink]="['/ml/symptoms/history', {userId: appointment()?.patient?.id}]">Symptoms History</a>
+                        </div>
+                    </div>
+
+                    <div class="mt-4">
+                        <div class="font-semibold text-gray-600">Created At:</div>
+                        <div>{{ appointment()!.createdAt | date:'medium' }}</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Actions sidebar -->
+        <div class="col-span-1">
+            <!-- Doctor Actions -->
+            <div *ngIf="isDoctor()" class="card bg-base-100 shadow-xl mb-4">
+                <div class="card-body">
+                    <h3 class="card-title text-lg">Doctor Actions</h3>
+
+                    <div *ngIf="canUpdateStatus()" class="form-control mt-4">
+                        <label class="label">
+                            <span class="label-text">Update Status</span>
+                        </label>
+                        <select class="select select-bordered w-full" [(ngModel)]="selectedStatus">
+                            <option *ngFor="let option of availableStatusOptions" [value]="option.value">
+                                {{ option.label }}
+                            </option>
+                        </select>
+                        <button class="btn btn-primary mt-4 w-full" [disabled]="processing() || selectedStatus === null"
+                            (click)="updateAppointmentStatus()">
+                            <span *ngIf="processing()" class="loading loading-spinner loading-sm mr-2"></span>
+                            Update Status
+                        </button>
+                    </div>
+
+                    <div *ngIf="isAppointmentInFinalState(appointment()!.status)" class="alert mt-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            class="stroke-info shrink-0 w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>This appointment is in a final state and cannot be modified.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Patient Actions -->
+            <div *ngIf="isPatient()" class="card bg-base-100 shadow-xl mb-4">
+                <div class="card-body">
+                    <h3 class="card-title text-lg">Patient Actions</h3>
+
+                    <div *ngIf="canCancelAppointment()" class="mt-4">
+                        <button class="btn btn-error w-full" [disabled]="processing()"
+                            (click)="openCancelConfirmation()">
+                            Cancel Appointment
+                        </button>
+                    </div>
+
+                    <div *ngIf="isAppointmentInFinalState(appointment()!.status)" class="alert mt-4">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                            class="stroke-info shrink-0 w-6 h-6">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        <span>This appointment is in a final state and cannot be modified.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Information Card -->
+            <div class="card bg-base-100 shadow-xl">
+                <div class="card-body">
+                    <h3 class="card-title text-lg">Help Information</h3>
+                    <div class="mt-2 text-sm">
+                        <p *ngIf="isDoctor()">
+                            As a doctor, you can update the appointment status based on your interaction with the
+                            patient.
+                        </p>
+                        <p *ngIf="isPatient()">
+                            As a patient, you can cancel your appointment if needed. Please note that cancellations
+                            should be done at least 24 hours in advance.
+                        </p>
+                        <div class="mt-4">
+                            <div class="font-semibold">Status Legend:</div>
+                            <div class="grid grid-cols-2 gap-2 mt-2">
+                                <div><span class="badge badge-primary mr-2">Scheduled</span> Initial booking</div>
+                                <div><span class="badge badge-secondary mr-2">Confirmed</span> Doctor confirmed</div>
+                                <div><span class="badge badge-accent mr-2">InProgress</span> Currently active</div>
+                                <div><span class="badge badge-success mr-2">Completed</span> Successfully finished</div>
+                                <div><span class="badge badge-error mr-2">Cancelled</span> Cancelled</div>
+                                <div><span class="badge badge-warning mr-2">NoShow</span> Patient didn't show</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Cancel confirmation modal -->
+    <dialog [open]="isConfirmCancelModalOpen()" class="modal">
+        <div class="modal-box">
+            <h3 class="font-bold text-lg">Cancel Appointment</h3>
+            <p class="py-4">Are you sure you want to cancel this appointment? This action cannot be undone.</p>
+            <div class="modal-action">
+                <button class="btn" [disabled]="processing()" (click)="closeCancelConfirmation()">No, Keep
+                    Appointment</button>
+                <button class="btn btn-error" [disabled]="processing()" (click)="cancelAppointment()">
+                    <span *ngIf="processing()" class="loading loading-spinner loading-sm mr-2"></span>
+                    Yes, Cancel Appointment
+                </button>
+            </div>
+        </div>
+        <form method="dialog" class="modal-backdrop" (submit)="closeCancelConfirmation()">
+            <button>close</button>
+        </form>
+    </dialog>
+</div>

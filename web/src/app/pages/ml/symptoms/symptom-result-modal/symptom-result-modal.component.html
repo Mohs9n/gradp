@@ -1,0 +1,45 @@
+<div *ngIf="isOpen" class="modal-overlay">
+    <div class="modal-container">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="text-xl font-bold">Assessment Result</h2>
+                <button class="btn btn-sm btn-circle" (click)="onClose()">✕</button>
+            </div>
+
+            <div class="modal-body" *ngIf="result">
+                <div class="flex flex-col items-center mb-6">
+                    <div class="badge my-2" [ngClass]="getBadgeClass(result.risk)">
+                        {{ result.risk }} Risk
+                    </div>
+
+                    <div class="radial-progress my-4 text-lg" [class]="getRiskClass(result.risk)"
+                        [style.--value]="result.probability * 100">
+                        {{ (result.probability * 100).toFixed(0) }}%
+                    </div>
+
+                    <p class="text-center mt-3 text-base">
+                        <ng-container [ngSwitch]="result.risk.toLowerCase()">
+                            <span *ngSwitchCase="'low'" class="text-success">
+                                Based on your symptoms, you currently show a low risk for brain tumor indicators.
+                            </span>
+                            <span *ngSwitchCase="'moderate'" class="text-warning">
+                                Your symptoms show a moderate risk level. We recommend consulting with a healthcare
+                                professional.
+                            </span>
+                            <span *ngSwitchCase="'high'" class="text-error">
+                                Your symptoms indicate a high risk level. Please consult with a healthcare professional
+                                as soon as possible.
+                            </span>
+                        </ng-container>
+                    </p>
+                </div>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-primary" (click)="onClose()">Close</button>
+                <a class="btn btn-outline" routerLink="/ml/symptoms/history">View History</a>
+                <a class="btn btn-outline" routerLink="/doctors/search">Find a Doctor</a>
+            </div>
+        </div>
+    </div>
+</div>

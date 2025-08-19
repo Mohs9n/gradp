@@ -1,0 +1,23 @@
+@model Beam.Services.Infrastructure.Email.Models.AppointmentReminderTemplateModel
+@{
+    Layout = "Beam.Services.Infrastructure.Email.Templates._Layout.cshtml";
+    ViewBag.Title = "Upcoming Appointment Reminder";
+}
+
+<h2>Upcoming Appointment Reminder</h2>
+<p>Dear @Model.PatientName,</p>
+
+<p>This is a friendly reminder about your upcoming appointment with Dr. @Model.DoctorName.</p>
+
+<div class="highlight">
+    <p><strong>Appointment Details:</strong></p>
+    <p>Date and Time: @Model.AppointmentTime.ToString("dddd, MMMM d, yyyy 'at' h:mm tt")</p>
+    <p>Type: @Model.AppointmentType</p>
+</div>
+
+<p>Please make sure to arrive at least 15 minutes before your scheduled appointment time. If you need to reschedule or cancel, please do so at least 24 hours in advance.</p>
+
+<p>We look forward to seeing you!</p>
+
+<p>Best regards,<br>
+The Beam Healthcare Team</p>

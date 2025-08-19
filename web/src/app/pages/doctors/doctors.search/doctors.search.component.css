@@ -1,0 +1,43 @@
+/* Search input styles */
+.w-2xl {
+    width: 42rem;
+    max-width: 80vw;
+}
+
+/* Card responsiveness */
+@media (max-width: 640px) {
+    .card-side {
+        flex-direction: column;
+    }
+
+    .card-side figure {
+        width: 80px;
+        height: 80px;
+        margin: 1rem auto 0;
+    }
+
+    .card-body {
+        padding-top: 0.5rem;
+    }
+}
+
+/* Pagination hover effects */
+.join-item.btn:hover:not([disabled]) {
+    background-color: rgba(var(--p), 0.2);
+}
+
+.join-item.btn-active {
+    background-color: hsl(var(--p));
+    color: hsl(var(--pc));
+}
+
+/* Loading spinner color */
+.loading-spinner.text-primary {
+    color: hsl(var(--p));
+}
+
+/* Badge style */
+.badge-outline {
+    border-color: hsl(var(--p) / 0.4);
+    color: hsl(var(--p));
+}

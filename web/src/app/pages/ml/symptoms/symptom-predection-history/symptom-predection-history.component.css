@@ -1,0 +1,44 @@
+.card {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+}
+
+.badge-success {
+    background-color: rgba(46, 204, 113, 0.2);
+    color: rgb(46, 204, 113);
+    font-weight: 600;
+}
+
+.badge-warning {
+    background-color: rgba(241, 196, 15, 0.2);
+    color: rgb(241, 196, 15);
+    font-weight: 600;
+}
+
+.badge-danger {
+    background-color: rgba(231, 76, 60, 0.2);
+    color: rgb(231, 76, 60);
+    font-weight: 600;
+}
+
+.radial-progress {
+    --value: 0;
+    --size: 2.5rem;
+    --thickness: 2px;
+}
+
+/* More responsive styles for smaller screens */
+@media (max-width: 640px) {
+    .card-body {
+        padding: 1rem;
+    }
+}
+
+/* Improved loading spinner */
+.loading-spinner {
+    width: 3rem;
+    height: 3rem;
+}
